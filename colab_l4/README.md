@@ -22,3 +22,17 @@ Run from the repository root in a Colab L4 runtime:
 
 Clean foreground references recommended. Texture weights and the optional BRIA
 background-removal model are deliberately omitted.
+
+## Verified checkpoint (Colab L4, 2026-12-31)
+
+- `bash -n colab_l4/setup_mesh.sh`: passed on Colab.
+- Packed SDPA smoke test: CPU float32 and CUDA float16 both passed (exit 0).
+- C++20 CuMesh build advanced past the previous C++17 errors, linked both core
+  and BVH extensions, and progressed to FlexGEMM.
+- Full CUDA import, complete image-to-mesh inference, and output geometry
+  quality remain unverified. Official DINOv3 authorization still required.
+
+The optional prefetch script caches only official public geometry checkpoints
+while compilation is ongoing:
+
+    /content/trellis2_uv_env/bin/python colab_l4/prefetch_geometry.py
