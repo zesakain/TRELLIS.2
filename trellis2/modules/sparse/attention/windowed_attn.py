@@ -3,6 +3,7 @@ import torch
 import math
 from .. import SparseTensor
 from .. import config
+from .sdpa import packed_sdpa
 
 
 __all__ = [
@@ -49,7 +50,9 @@ def calc_window_partition(
     mask = seq_lens != 0
     seq_lens = seq_lens[mask]
     
-    if config.ATTN == 'xformers':
+    if config.ATTN == 'sdpa':
+        attn_func_args = {}
+    elif config.ATTN == 'xformers':
         if 'xops' not in globals():
             import xformers.ops as xops
         attn_func_args = {
@@ -101,7 +104,10 @@ def sparse_windowed_scaled_dot_product_self_attention(
                     f"SparseWindowedScaledDotProductSelfAttention: window size exceeded"
             start += seq_lens[i]
 
-    if config.ATTN == 'xformers':
+    if config.ATTN == 'sdpa':
+        q, k, v = qkv_feats.unbind(dim=1)
+        out = packed_sdpa(q, k, v, seq_lens, seq_lens)
+    elif config.ATTN == 'xformers':
         if 'xops' not in globals():
             import xformers.ops as xops
         q, k, v = qkv_feats.unbind(dim=1)                                               # [M, H, C]
@@ -168,7 +174,10 @@ def sparse_windowed_scaled_dot_product_cross_attention(
     q_feats = q.feats[q_fwd_indices]      # [M, H, C]
     kv_feats = kv.feats[kv_fwd_indices]    # [M, 2, H, C]
 
-    if config.ATTN == 'xformers':
+    if config.ATTN == 'sdpa':
+        k, v = kv_feats.unbind(dim=1)
+        out = packed_sdpa(q_feats, k, v, q_seq_lens, kv_seq_lens)
+    elif config.ATTN == 'xformers':
         if 'xops' not in globals():
             import xformers.ops as xops
         k, v = kv_feats.unbind(dim=1)                                                   # [M, H, C]
