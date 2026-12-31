@@ -36,3 +36,24 @@ The optional prefetch script caches only official public geometry checkpoints
 while compilation is ongoing:
 
     /content/trellis2_uv_env/bin/python colab_l4/prefetch_geometry.py
+
+## Verified complete CUDA build (17:31 WIB)
+
+All CUDA extensions built successfully in the isolated Colab runtime:
+CuMesh 0.0.1, FlexGEMM 1.0.0, o-voxel 0.0.1, nvdiffrast 0.4.0,
+nvdiffrec-render 0.0.0. Core pipeline import exited 0 with Torch 2.14.1+cu130
+and sparse SDPA active. The rasterizer dependencies are required even without
+texture generation because o-voxel imports postprocess at package import.
+Exact tested extension revisions are now pinned in the setup script.
+
+Official DINOv3 authorized access returned HTTP 200 using the notebook secret.
+All eight geometry checkpoint files and the 1,212,559,808-byte encoder
+safetensors file were cached. Actual 512-resolution image-to-mesh process
+launched; output GLB remains pending. No tokens or user assets are included here.
+
+For a Colab session with an existing HF_TOKEN secret, retrieve it at runtime
+without printing its value:
+
+    from google.colab import userdata
+    import os
+    os.environ["HF_TOKEN"] = userdata.get("HF_TOKEN")
